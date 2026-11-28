@@ -47,11 +47,400 @@
       background: var(--card); border-radius: 16px; padding: 16px;
       margin-bottom: 14px; border: 1px solid var(--border);
     }
-    /* 金額顯示區 */
     .amount-box {
       display: flex; justify-content: space-between; align-items: center;
       background: #0b1120; padding: 12px 16px; border-radius: 12px;
       margin-bottom: 12px; border: 1px solid var(--border);
     }
     .amount-label { font-size: 13px; color: var(--muted); }
-    .amount-val { font-size:
+    .amount-val { font-size: 30px; font-weight: 800; color: var(--primary); letter-spacing: 1px; }
+    .cat-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .cat-btn {
+      background: #0f172a; border: 1px solid var(--border); color: var(--text);
+      padding: 10px 4px; border-radius: 12px; font-size: 13px; text-align: center;
+      cursor: pointer; transition: 0.15s;
+    }
+    .cat-btn.active {
+      border-color: var(--primary); background: rgba(56, 189, 248, 0.18); font-weight: 700; color: #ffffff;
+    }
+    .cat-icon { font-size: 20px; display: block; margin-bottom: 3px; }
+    .meta-row {
+      display: flex; gap: 8px; margin-bottom: 12px;
+    }
+    input[type="text"], input[type="date"], select {
+      background: #0f172a; border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none;
+    }
+    input[type="text"] { flex: 1; }
+    .numpad {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .num-btn {
+      background: #283548; border: none; color: var(--text);
+      padding: 14px 0; border-radius: 12px; font-size: 20px; font-weight: 600;
+      cursor: pointer;
+    }
+    .num-btn:active { background: var(--card-hover); }
+    .num-btn.submit {
+      grid-row: span 2; background: var(--accent); color: #06281e; font-size: 18px; font-weight: 800;
+    }
+    .num-btn.clear { color: var(--danger); }
+    .tab-bar {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .tabs { display: flex; gap: 6px; }
+    .tab {
+      background: #0f172a; border: 1px solid var(--border); color: var(--muted);
+      padding: 5px 12px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    }
+    .tab.active { background: var(--text); color: var(--bg); font-weight: 700; }
+    .total-banner {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .total-num { font-size: 26px; font-weight: 800; color: #fbbf24; }
+    .bar-item { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .bar-track { background: #0f172a; height: 8px; border-radius: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 6px; transition: width 0.3s; }
+    .action-btn {
+      width: 100%; padding: 11px; border-radius: 10px; border: 1px dashed var(--primary);
+      background: rgba(56, 189, 248, 0.1); color: var(--primary); font-weight: 600;
+      font-size: 14px; cursor: pointer; margin-bottom: 10px;
+    }
+    .log-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .del-btn {
+      background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 4px 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>
+      <img src="ff.png" alt="" class="header-icon" onerror="this.style.display='none'" />
+      <span>家庭開銷戰情室</span>
+    </h1>
+    <div class="user-switch" id="userSwitch"></div>
+  </header>
+
+  <div class="card">
+    <div class="amount-box">
+      <div>
+        <div class="amount-label">消費金額 (NT$)</div>
+        <input type="date" id="expenseDate" style="margin-top:4px; padding:4px 8px; font-size:12px;" />
+      </div>
+      <div class="amount-val" id="amountDisplay">0</div>
+    </div>
+
+    <div class="cat-grid" id="catGrid"></div>
+
+    <div class="meta-row">
+      <input type="text" id="itemName" placeholder="備註 (選填，如：全聯、加油)" />
+      <select id="expenseType">
+        <option value="variable">一般變動</option>
+        <option value="fixed">每月固定</option>
+        <option value="annual">年度大額</option>
+      </select>
+    </div>
+
+    <div class="numpad">
+      <button type="button" class="num-btn" onclick="pressNum('7')">7</button>
+      <button type="button" class="num-btn" onclick="pressNum('8')">8</button>
+      <button type="button" class="num-btn" onclick="pressNum('9')">9</button>
+      <button type="button" class="num-btn clear" onclick="clearNum()">C</button>
+
+      <button type="button" class="num-btn" onclick="pressNum('4')">4</button>
+      <button type="button" class="num-btn" onclick="pressNum('5')">5</button>
+      <button type="button" class="num-btn" onclick="pressNum('6')">6</button>
+      <button type="button" class="num-btn" onclick="backspace()">⌫</button>
+
+      <button type="button" class="num-btn" onclick="pressNum('1')">1</button>
+      <button type="button" class="num-btn" onclick="pressNum('2')">2</button>
+      <button type="button" class="num-btn" onclick="pressNum('3')">3</button>
+      <button type="button" class="num-btn submit" onclick="saveExpense()">記帳</button>
+
+      <button type="button" class="num-btn" onclick="pressNum('0')">0</button>
+      <button type="button" class="num-btn" onclick="pressNum('00')">00</button>
+      <button type="button" class="num-btn" onclick="pressNum('000')">000</button>
+    </div>
+  </div>
+
+  <button type="button" class="action-btn" onclick="importRecurring()">⚡ 一鍵導入本月固定支出 (房貸/電信/安親等)</button>
+
+  <div class="card">
+    <div class="tab-bar">
+      <div class="tabs">
+        <button type="button" class="tab active" id="tabMonth" onclick="switchMode('month')">本月統計</button>
+        <button type="button" class="tab" id="tabYear" onclick="switchMode('year')">今年累計</button>
+      </div>
+      <span id="periodLabel" style="font-size:13px; color:var(--muted);"></span>
+    </div>
+
+    <div class="total-banner">
+      <span style="color:var(--muted); font-size:14px;">總支出金額</span>
+      <span class="total-num" id="totalAmount">NT$ 0</span>
+    </div>
+
+    <div id="categoryBars"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:15px; font-weight:700; margin-bottom:8px;">近期開銷明細 (最新 20 筆)</div>
+    <div id="recentLogs">載入中...</div>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://dgylkkiznzzxvbfwvznm.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRneWxra2l6bnp6eHZiZnd2em5tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4Mzg0MTYsImV4cCI6MjExMTQxNDQxNn0.RC7R6L40qbUoT30QD7AKciKgayDWr8i-fgAv51jva0E';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const CATEGORIES = [
+    { name: '固定生活', icon: '🏡', defaultType: 'fixed' },
+    { name: '日常飲食與採買', icon: '🛒', defaultType: 'variable' },
+    { name: '孩子專屬', icon: '🧸', defaultType: 'variable' },
+    { name: '交通與車輛', icon: '🚗', defaultType: 'variable' },
+    { name: '保險與稅金', icon: '🛡️', defaultType: 'annual' },
+    { name: '享受與其他', icon: '✈️', defaultType: 'variable' }
+  ];
+
+  let members = [];
+  let currentMemberId = 1;
+  let selectedIdx = 1;
+  let amountStr = '0';
+  let viewMode = 'month';
+
+  const today = new Date();
+  const tzOffset = today.getTimezoneOffset() * 60000;
+  const localISODate = new Date(today - tzOffset).toISOString().split('T')[0];
+  document.getElementById('expenseDate').value = localISODate;
+
+  function renderCategories() {
+    const grid = document.getElementById('catGrid');
+    grid.innerHTML = CATEGORIES.map((c, idx) => `
+      <button type="button" class="cat-btn ${idx === selectedIdx ? 'active' : ''}" onclick="selectCat(${idx})">
+        <span class="cat-icon">${c.icon}</span>${c.name}
+      </button>
+    `).join('');
+  }
+
+  function selectCat(idx) {
+    selectedIdx = idx;
+    const cat = CATEGORIES[idx];
+    if (cat && cat.defaultType) {
+      document.getElementById('expenseType').value = cat.defaultType;
+    }
+    renderCategories();
+  }
+
+  function pressNum(digit) {
+    if (amountStr === '0') {
+      amountStr = (digit === '00' || digit === '000') ? '0' : digit;
+    } else if (amountStr.length < 8) {
+      amountStr += digit;
+    }
+    updateAmountDisplay();
+  }
+
+  function backspace() {
+    amountStr = amountStr.length > 1 ? amountStr.slice(0, -1) : '0';
+    updateAmountDisplay();
+  }
+
+  function clearNum() {
+    amountStr = '0';
+    updateAmountDisplay();
+  }
+
+  function updateAmountDisplay() {
+    document.getElementById('amountDisplay').innerText = Number(amountStr).toLocaleString();
+  }
+
+  async function loadMembers() {
+    const { data, error } = await db.from('family_members').select('*').order('id');
+    if (error) {
+      console.error('讀取成員失敗:', error);
+      return;
+    }
+    if (data && data.length > 0) {
+      members = data;
+      renderUserSwitch();
+    }
+  }
+
+  function renderUserSwitch() {
+    const box = document.getElementById('userSwitch');
+    box.innerHTML = members.map(m => `
+      <button type="button" class="user-btn ${m.id === currentMemberId ? 'active' : ''}" onclick="setMember(${m.id})">
+        ${m.avatar} ${m.name}
+      </button>
+    `).join('');
+  }
+
+  function setMember(id) {
+    currentMemberId = id;
+    renderUserSwitch();
+  }
+
+  async function saveExpense() {
+    const amount = parseInt(amountStr, 10);
+    if (!amount || amount <= 0) {
+      alert('請先輸入金額！');
+      return;
+    }
+    const itemName = document.getElementById('itemName').value.trim();
+    const expenseDate = document.getElementById('expenseDate').value;
+    const expenseType = document.getElementById('expenseType').value;
+    const categoryName = CATEGORIES[selectedIdx].name;
+
+    const { error } = await db.from('family_expenses').insert([{
+      amount: amount,
+      category: categoryName,
+      item_name: itemName || null,
+      expense_date: expenseDate,
+      member_id: currentMemberId,
+      expense_type: expenseType
+    }]);
+
+    if (error) {
+      alert('儲存失敗：' + error.message);
+    } else {
+      clearNum();
+      document.getElementById('itemName').value = '';
+      selectCat(selectedIdx);
+      loadDashboard();
+    }
+  }
+
+  async function importRecurring() {
+    if (!confirm('確定要將「固定支出範本」全部導入到目前選擇的日期嗎？')) return;
+    const { data: templates, error } = await db.from('recurring_templates').select('*').eq('is_active', true);
+    if (error || !templates || templates.length === 0) {
+      alert('目前沒有啟用中的固定支出範本');
+      return;
+    }
+    const expenseDate = document.getElementById('expenseDate').value;
+    const rows = templates.map(t => ({
+      amount: t.amount,
+      category: t.category,
+      item_name: t.item_name,
+      expense_date: expenseDate,
+      member_id: t.default_member_id,
+      expense_type: 'fixed'
+    }));
+
+    const { error: insErr } = await db.from('family_expenses').insert(rows);
+    if (insErr) alert('導入失敗：' + insErr.message);
+    else {
+      alert(`成功導入 ${rows.length} 筆固定支出！`);
+      loadDashboard();
+    }
+  }
+
+  function switchMode(mode) {
+    viewMode = mode;
+    document.getElementById('tabMonth').classList.toggle('active', mode === 'month');
+    document.getElementById('tabYear').classList.toggle('active', mode === 'year');
+    loadDashboard();
+  }
+
+  async function loadDashboard() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const startDate = viewMode === 'month' ? `${year}-${month}-01` : `${year}-01-01`;
+    document.getElementById('periodLabel').innerText = viewMode === 'month' ? `${year} 年 ${month} 月` : `${year} 全年度`;
+
+    const { data: statsData, error } = await db
+      .from('family_expenses')
+      .select('amount, category')
+      .gte('expense_date', startDate);
+
+    if (error) {
+      document.getElementById('recentLogs').innerHTML = `<div style="color:var(--danger); font-size:13px;">資料庫連線錯誤：${error.message}</div>`;
+      return;
+    }
+
+    let total = 0;
+    const catTotals = {};
+    CATEGORIES.forEach(c => catTotals[c.name] = 0);
+
+    if (statsData) {
+      statsData.forEach(row => {
+        total += row.amount;
+        if (catTotals[row.category] !== undefined) {
+          catTotals[row.category] += row.amount;
+        }
+      });
+    }
+
+    document.getElementById('totalAmount').innerText = `NT$ ${total.toLocaleString()}`;
+
+    const barsHtml = CATEGORIES.map(c => {
+      const val = catTotals[c.name] || 0;
+      const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+      return `
+        <div class="bar-item">
+          <div class="bar-head">
+            <span>${c.icon} ${c.name}</span>
+            <span>NT$ ${val.toLocaleString()} (${pct}%)</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${pct}%;"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('categoryBars').innerHTML = barsHtml;
+
+    const { data: logs } = await db
+      .from('family_expenses')
+      .select('*')
+      .order('expense_date', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(20);
+
+    const logBox = document.getElementById('recentLogs');
+    if (!logs || logs.length === 0) {
+      logBox.innerHTML = '<div style="color:var(--muted); font-size:13px;">尚無開銷紀錄，趕快記下第一筆吧！</div>';
+      return;
+    }
+
+    const typeTag = { variable: '', fixed: '📌固定', annual: '🔥年度' };
+    logBox.innerHTML = logs.map(item => {
+      const m = members.find(x => x.id === item.member_id);
+      const who = m ? `${m.avatar}${m.name}` : '';
+      const title = item.item_name ? `${item.category} - ${item.item_name}` : item.category;
+      return `
+        <div class="log-item">
+          <div>
+            <div><strong>${title}</strong> <span style="font-size:11px; color:var(--primary);">${typeTag[item.expense_type] || ''}</span></div>
+            <div class="log-meta">${item.expense_date} · ${who}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-weight:700;">$${item.amount.toLocaleString()}</span>
+            <button type="button" class="del-btn" onclick="deleteLog(${item.id})">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function deleteLog(id) {
+    if (!confirm('確定要刪除這筆紀錄嗎？')) return;
+    await db.from('family_expenses').delete().eq('id', id);
+    loadDashboard();
+  }
+
+  renderCategories();
+  loadMembers().then(loadDashboard);
+</script>
+</body>
+</html>
